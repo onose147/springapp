@@ -1,0 +1,25 @@
+issuer: https://dex.local
+
+storage:
+  type: sqlite3
+  config:
+    file: /var/dex/dex.db
+
+web:
+  http: 0.0.0.0:5556
+
+staticClients:
+- id: kubernetes-local
+  redirectURIs:
+  - http://localhost:8000/callback
+  name: "Kubernetes OIDC Client"
+  secret: kubernetes-local-secret
+
+enablePasswordDB: true
+staticPasswords:
+- email: "onose147@gmail.com"
+  username: "admin"
+  userID: "7646ff03-beef-4461-8581-07439a1d51eb"
+  # bcrypt hash for "password" (example)
+  hash: "$2y$10$D9T4ohUbCxgcQBMfXc.7qu.N7kQAXPv/obL8zeVJhxCPeg792vW3y"
+

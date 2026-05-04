@@ -1,0 +1,73 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: mongodb
+  namespace: dev
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: mongodb
+  template:
+    metadata:
+      labels:
+        app: mongodb
+    spec:
+      containers:
+      - name: mongodb
+        image: mongo:6
+        ports:
+        - containerPort: 27017
+
+        env:
+        - name: MONGO_INITDB_ROOT_USERNAME
+          value: devdb
+        - name: MONGO_INITDB_ROOT_PASSWORD
+          value: devdb123
+
+        # ---------- RESOURCE LIMITS ----------
+        resources:
+          requests:
+            cpu: "250m"
+            memory: "512Mi"
+          limits:
+            cpu: "500m"
+            memory: "1Gi"
+
+        # ---------- READINESS PROBE ----------
+        readinessProbe:
+          exec:
+            command: ["mongosh", "--eval", "db.adminCommand('ping')"]
+          initialDelaySeconds: 10
+          periodSeconds: 10
+          timeoutSeconds: 5
+
+        # ---------- LIVENESS PROBE ----------
+        livenessProbe:
+          exec:
+            command: ["mongosh", "--eval", "db.adminCommand('ping')"]
+          initialDelaySeconds: 20
+          periodSeconds: 20
+          timeoutSeconds: 5
+
+        # ---------- STORAGE ----------
+        volumeMounts:
+        - name: mongo-storage
+          mountPath: /data/db
+
+      volumes:
+      - name: mongo-storage
+        persistentVolumeClaim:
+          claimName: mongo-nfs-pvc
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: mongosvc
+  namespace: dev
+spec:
+  selector:
+    app: mongodb
+  ports:
+  - port: 27017
+    targetPort: 27017
